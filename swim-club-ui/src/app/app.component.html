@@ -1,0 +1,11 @@
+<div class="bg-slate-900 min-h-screen text-white">
+  <app-header *ngIf="isAuthenticated"></app-header>
+
+  <div class="flex" [class.pt-0]="!isAuthenticated">
+    <app-sidebar *ngIf="isAuthenticated" class="hidden lg:block"></app-sidebar>
+
+    <main class="flex-1" [class.w-full]="!isAuthenticated">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>
