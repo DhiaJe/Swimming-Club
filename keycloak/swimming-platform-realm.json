@@ -1,0 +1,146 @@
+{
+  "realm": "swimming-platform",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "editUsernameAllowed": false,
+  "bruteForceProtected": true,
+  "roles": {
+    "realm": [
+      {
+        "name": "ROLE_ADMIN",
+        "description": "Full access to all entities and operations",
+        "composite": false,
+        "clientRole": false
+      },
+      {
+        "name": "ROLE_COACH",
+        "description": "Manage own swimmers, sessions, registrations and results",
+        "composite": false,
+        "clientRole": false
+      },
+      {
+        "name": "ROLE_SWIMMER",
+        "description": "Read-only access to own data, sessions, competitions, results",
+        "composite": false,
+        "clientRole": false
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "sport-client",
+      "name": "Sport Service Client",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "sport-client-secret",
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": true,
+      "authorizationServicesEnabled": false,
+      "redirectUris": [
+        "http://localhost:8082/*",
+        "http://localhost:8090/*",
+        "http://localhost:4200/*"
+      ],
+      "webOrigins": ["*"],
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "fullScopeAllowed": true,
+      "protocolMappers": [
+        {
+          "name": "realm-roles-mapper",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "multivalued": "true",
+            "userinfo.token.claim": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "realm_roles",
+            "jsonType.label": "String"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "api-gateway",
+      "name": "API Gateway Client",
+      "enabled": true,
+      "publicClient": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": [
+        "http://localhost:8090/*"
+      ],
+      "webOrigins": ["*"],
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "fullScopeAllowed": true
+    }
+  ],
+  "users": [
+    {
+      "username": "admin",
+      "email": "admin@swimming.com",
+      "firstName": "Admin",
+      "lastName": "User",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "admin123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["ROLE_ADMIN"]
+    },
+    {
+      "username": "coach1",
+      "email": "coach1@swimming.com",
+      "firstName": "Ahmed",
+      "lastName": "Ben Ali",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "coach123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["ROLE_COACH"]
+    },
+    {
+      "username": "swimmer1",
+      "email": "swimmer1@swimming.com",
+      "firstName": "Yassine",
+      "lastName": "Trabelsi",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "swimmer123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["ROLE_SWIMMER"]
+    }
+  ],
+  "scopeMappings": [
+    {
+      "client": "sport-client",
+      "roles": ["ROLE_ADMIN", "ROLE_COACH", "ROLE_SWIMMER"]
+    },
+    {
+      "client": "api-gateway",
+      "roles": ["ROLE_ADMIN", "ROLE_COACH", "ROLE_SWIMMER"]
+    }
+  ]
+}

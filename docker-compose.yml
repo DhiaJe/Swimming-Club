@@ -1,0 +1,134 @@
+services:
+  # ─────────────────────────────────────────────
+  # PostgreSQL Database for Sport Service
+  # ─────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: sport-postgres
+    environment:
+      POSTGRES_DB: sport_db
+      POSTGRES_USER: sport_user
+      POSTGRES_PASSWORD: sport_pass
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - swimming-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sport_user -d sport_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ─────────────────────────────────────────────
+  # Keycloak Database
+  # ─────────────────────────────────────────────
+  keycloak-db:
+    image: postgres:16-alpine
+    container_name: keycloak-postgres
+    environment:
+      POSTGRES_DB: keycloak_db
+      POSTGRES_USER: keycloak_user
+      POSTGRES_PASSWORD: keycloak_pass
+    volumes:
+      - keycloak_data:/var/lib/postgresql/data
+    networks:
+      - swimming-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U keycloak_user -d keycloak_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ─────────────────────────────────────────────
+  # Keycloak Identity Provider
+  # ─────────────────────────────────────────────
+  keycloak:
+    image: quay.io/keycloak/keycloak:24.0
+    container_name: sport-keycloak
+    command: start-dev --import-realm
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://keycloak-db:5432/keycloak_db
+      KC_DB_USERNAME: keycloak_user
+      KC_DB_PASSWORD: keycloak_pass
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+      # Enable Health and Metrics
+      KC_HEALTH_ENABLED: "true"
+      KC_METRICS_ENABLED: "true"
+      # Hostname configuration to match host access
+      KC_HOSTNAME: localhost
+      KC_HOSTNAME_PORT: 8080
+      KC_HOSTNAME_STRICT: "false"
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./keycloak/swimming-platform-realm.json:/opt/keycloak/data/import/swimming-platform-realm.json
+    depends_on:
+      keycloak-db:
+        condition: service_healthy
+    networks:
+      - swimming-net
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/8080 && echo -e \"GET /health/live HTTP/1.1\r\nhost: localhost\r\nConnection: close\r\n\r\n\" >&3 && cat <&3 | grep -q \"UP\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ─────────────────────────────────────────────
+  # Sport Service (Spring Boot)
+  # ─────────────────────────────────────────────
+  sport-service:
+    build:
+      context: ./sport-service
+      dockerfile: Dockerfile
+    container_name: sport-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/sport_db
+      SPRING_DATASOURCE_USERNAME: sport_user
+      SPRING_DATASOURCE_PASSWORD: sport_pass
+      # Inside Docker network, use service name 'keycloak'
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8080/realms/swimming-platform
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/swimming-platform/protocol/openid-connect/certs
+    extra_hosts:
+      - "localhost:host-gateway"
+    ports:
+      - "8082:8082"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+    networks:
+      - swimming-net
+
+  # ─────────────────────────────────────────────
+  # API Gateway (Spring Cloud Gateway)
+  # ─────────────────────────────────────────────
+  api-gateway:
+    build:
+      context: ./api-gateway
+      dockerfile: Dockerfile
+    container_name: api-gateway
+    environment:
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8080/realms/swimming-platform
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/swimming-platform/protocol/openid-connect/certs
+      SPORT_SERVICE_URL: http://sport-service:8082
+    extra_hosts:
+      - "localhost:host-gateway"
+    ports:
+      - "8090:8090"
+    depends_on:
+      - sport-service
+    networks:
+      - swimming-net
+
+volumes:
+  postgres_data:
+  keycloak_data:
+
+networks:
+  swimming-net:
+    driver: bridge

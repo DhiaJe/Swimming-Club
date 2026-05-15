@@ -1,0 +1,577 @@
+{
+  "info": {
+    "name": "Swimming Platform - Sport Service",
+    "description": "Complete API collection for the Swimming Sport & Competition microservice",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8082" },
+    { "key": "gateway_url", "value": "http://localhost:8090" },
+    { "key": "keycloak_url", "value": "http://localhost:8080" },
+    { "key": "realm", "value": "swimming-platform" },
+    { "key": "client_id", "value": "sport-client" },
+    { "key": "client_secret", "value": "sport-client-secret" },
+    { "key": "admin_token", "value": "" },
+    { "key": "coach_token", "value": "" },
+    { "key": "swimmer_token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth — Tokens",
+      "item": [
+        {
+          "name": "Get Admin Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "pm.collectionVariables.set('admin_token', json.access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "grant_type", "value": "password" },
+                { "key": "client_id", "value": "{{client_id}}" },
+                { "key": "client_secret", "value": "{{client_secret}}" },
+                { "key": "username", "value": "admin" },
+                { "key": "password", "value": "admin123" }
+              ]
+            },
+            "url": "{{keycloak_url}}/realms/{{realm}}/protocol/openid-connect/token"
+          }
+        },
+        {
+          "name": "Get Coach Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "pm.collectionVariables.set('coach_token', json.access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "grant_type", "value": "password" },
+                { "key": "client_id", "value": "{{client_id}}" },
+                { "key": "client_secret", "value": "{{client_secret}}" },
+                { "key": "username", "value": "coach1" },
+                { "key": "password", "value": "coach123" }
+              ]
+            },
+            "url": "{{keycloak_url}}/realms/{{realm}}/protocol/openid-connect/token"
+          }
+        },
+        {
+          "name": "Get Swimmer Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "pm.collectionVariables.set('swimmer_token', json.access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "grant_type", "value": "password" },
+                { "key": "client_id", "value": "{{client_id}}" },
+                { "key": "client_secret", "value": "{{client_secret}}" },
+                { "key": "username", "value": "swimmer1" },
+                { "key": "password", "value": "swimmer123" }
+              ]
+            },
+            "url": "{{keycloak_url}}/realms/{{realm}}/protocol/openid-connect/token"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Coaches",
+      "item": [
+        {
+          "name": "Create Coach",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Ahmed\",\n  \"lastName\": \"Ben Ali\",\n  \"email\": \"ahmed.benali@swimming.tn\",\n  \"phone\": \"+21612345678\",\n  \"specialization\": \"Sprint Freestyle\"\n}"
+            },
+            "url": "{{base_url}}/api/sport/coaches"
+          }
+        },
+        {
+          "name": "Get All Coaches",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": "{{base_url}}/api/sport/coaches"
+          }
+        },
+        {
+          "name": "Get Coach by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": "{{base_url}}/api/sport/coaches/1"
+          }
+        },
+        {
+          "name": "Update Coach",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Ahmed\",\n  \"lastName\": \"Ben Ali\",\n  \"email\": \"ahmed.benali@swimming.tn\",\n  \"specialization\": \"Sprint & Distance\"\n}"
+            },
+            "url": "{{base_url}}/api/sport/coaches/1"
+          }
+        },
+        {
+          "name": "Delete Coach",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": "{{base_url}}/api/sport/coaches/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Swimmers",
+      "item": [
+        {
+          "name": "Create Swimmer",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Yassine\",\n  \"lastName\": \"Trabelsi\",\n  \"dateOfBirth\": \"2002-06-15\",\n  \"gender\": \"MALE\",\n  \"email\": \"yassine@swimming.tn\",\n  \"phone\": \"+21698765432\",\n  \"level\": \"ADVANCED\",\n  \"coachId\": 1\n}"
+            },
+            "url": "{{base_url}}/api/sport/swimmers"
+          }
+        },
+        {
+          "name": "Get All Swimmers",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": "{{base_url}}/api/sport/swimmers"
+          }
+        },
+        {
+          "name": "Get Swimmer by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": "{{base_url}}/api/sport/swimmers/1"
+          }
+        },
+        {
+          "name": "Get Swimmers by Coach",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{coach_token}}" }
+            ],
+            "url": "{{base_url}}/api/sport/swimmers/coach/1"
+          }
+        },
+        {
+          "name": "Update Swimmer",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Yassine\",\n  \"lastName\": \"Trabelsi\",\n  \"dateOfBirth\": \"2002-06-15\",\n  \"gender\": \"MALE\",\n  \"email\": \"yassine@swimming.tn\",\n  \"level\": \"ELITE\",\n  \"coachId\": 1\n}"
+            },
+            "url": "{{base_url}}/api/sport/swimmers/1"
+          }
+        },
+        {
+          "name": "Delete Swimmer (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": "{{base_url}}/api/sport/swimmers/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Training Sessions",
+      "item": [
+        {
+          "name": "Create Training Session",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{coach_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sessionDate\": \"2026-06-01\",\n  \"startTime\": \"08:00\",\n  \"durationMinutes\": 90,\n  \"location\": \"Olympic Pool - Rades\",\n  \"objective\": \"Endurance training\",\n  \"coachId\": 1,\n  \"swimmerIds\": [1]\n}"
+            },
+            "url": "{{base_url}}/api/sport/training-sessions"
+          }
+        },
+        {
+          "name": "Get All Sessions",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{coach_token}}" }
+            ],
+            "url": "{{base_url}}/api/sport/training-sessions"
+          }
+        },
+        {
+          "name": "Get Sessions by Coach",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{coach_token}}" }
+            ],
+            "url": "{{base_url}}/api/sport/training-sessions/coach/1"
+          }
+        },
+        {
+          "name": "Delete Session",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{coach_token}}" }
+            ],
+            "url": "{{base_url}}/api/sport/training-sessions/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Competitions",
+      "item": [
+        {
+          "name": "Create Competition",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Championnat National 2026\",\n  \"competitionDate\": \"2026-07-15\",\n  \"location\": \"Piscine Olympique de Rades\",\n  \"status\": \"UPCOMING\",\n  \"description\": \"National swimming championship\"\n}"
+            },
+            "url": "{{base_url}}/api/sport/competitions"
+          }
+        },
+        {
+          "name": "Get All Competitions",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{swimmer_token}}" }
+            ],
+            "url": "{{base_url}}/api/sport/competitions"
+          }
+        },
+        {
+          "name": "Get Competitions by Status",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{swimmer_token}}" }
+            ],
+            "url": "{{base_url}}/api/sport/competitions?status=UPCOMING"
+          }
+        },
+        {
+          "name": "Update Competition",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Championnat National 2026\",\n  \"competitionDate\": \"2026-07-15\",\n  \"location\": \"Piscine Olympique de Rades\",\n  \"status\": \"IN_PROGRESS\"\n}"
+            },
+            "url": "{{base_url}}/api/sport/competitions/1"
+          }
+        },
+        {
+          "name": "Delete Competition",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": "{{base_url}}/api/sport/competitions/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Events",
+      "item": [
+        {
+          "name": "Create Event",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"distance\": 100,\n  \"style\": \"FREESTYLE\",\n  \"ageCategory\": \"Senior\",\n  \"competitionId\": 1\n}"
+            },
+            "url": "{{base_url}}/api/sport/events"
+          }
+        },
+        {
+          "name": "Get Events by Competition",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{swimmer_token}}" }
+            ],
+            "url": "{{base_url}}/api/sport/events/competition/1"
+          }
+        },
+        {
+          "name": "Delete Event",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": "{{base_url}}/api/sport/events/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Registrations",
+      "item": [
+        {
+          "name": "Register Swimmer to Event",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{coach_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"swimmerId\": 1,\n  \"eventId\": 1\n}"
+            },
+            "url": "{{base_url}}/api/sport/registrations"
+          }
+        },
+        {
+          "name": "Get Registrations by Event",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{coach_token}}" }
+            ],
+            "url": "{{base_url}}/api/sport/registrations/event/1"
+          }
+        },
+        {
+          "name": "Get Registrations by Swimmer",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{coach_token}}" }
+            ],
+            "url": "{{base_url}}/api/sport/registrations/swimmer/1"
+          }
+        },
+        {
+          "name": "Delete Registration",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{coach_token}}" }
+            ],
+            "url": "{{base_url}}/api/sport/registrations/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Results",
+      "item": [
+        {
+          "name": "Record Result",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{coach_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"registrationId\": 1,\n  \"timeInMillis\": 52340,\n  \"rank\": 1,\n  \"points\": 850.5\n}"
+            },
+            "url": "{{base_url}}/api/sport/results"
+          }
+        },
+        {
+          "name": "Get Results by Event (Ranked)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{swimmer_token}}" }
+            ],
+            "url": "{{base_url}}/api/sport/results/event/1"
+          }
+        },
+        {
+          "name": "Get Results by Swimmer",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{swimmer_token}}" }
+            ],
+            "url": "{{base_url}}/api/sport/results/swimmer/1"
+          }
+        },
+        {
+          "name": "Get Results by Competition",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{swimmer_token}}" }
+            ],
+            "url": "{{base_url}}/api/sport/results/competition/1"
+          }
+        },
+        {
+          "name": "Update Result",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{coach_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"registrationId\": 1,\n  \"timeInMillis\": 51980,\n  \"rank\": 1,\n  \"points\": 870.0\n}"
+            },
+            "url": "{{base_url}}/api/sport/results/1"
+          }
+        },
+        {
+          "name": "Delete Result",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": "{{base_url}}/api/sport/results/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "My Data (Swimmer Self-Service)",
+      "item": [
+        {
+          "name": "My Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{swimmer_token}}" }
+            ],
+            "url": "{{base_url}}/api/sport/my/profile"
+          }
+        },
+        {
+          "name": "My Training Sessions",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{swimmer_token}}" }
+            ],
+            "url": "{{base_url}}/api/sport/my/training-sessions"
+          }
+        },
+        {
+          "name": "My Registrations",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{swimmer_token}}" }
+            ],
+            "url": "{{base_url}}/api/sport/my/registrations"
+          }
+        },
+        {
+          "name": "My Results",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{swimmer_token}}" }
+            ],
+            "url": "{{base_url}}/api/sport/my/results"
+          }
+        }
+      ]
+    }
+  ]
+}
